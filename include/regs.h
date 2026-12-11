@@ -8,6 +8,7 @@
 #define FLASH_BASE 0x40022000
 #define USB_BASE 0x40005c00
 #define SPI1_BASE 0x40013000
+#define USART1_BASE 0x40013800
 
 #define ISER *((volatile unsigned int*)(0xE000E100))
 #define ISER1 *((volatile unsigned int*)(0xE000E104))
@@ -38,6 +39,7 @@
 #define IOPA_EN (0x1 << 2)
 #define IOPC_EN (0x1 << 4)
 #define SPI1_EN (0x1 << 12)
+#define USART1_EN (0x1 << 14)
 #define RCC_APB1ENR *((volatile unsigned int*)(RCC_BASE+0x1C))
 #define USB_EN (0x1 << 23)
 #define TIM2_EN (0x1)
@@ -50,6 +52,9 @@
 #define A4_Out (0x3 << 16)
 #define A5_AltOut (0xB << 20)
 #define A7_AltOut (0xB << 28)
+#define GPIOA_CRH *((volatile unsigned int*)(GPIOA_BASE+0x4))
+#define A9_AltOut (0xB << 4)
+#define A10_AltIn (0x4 << 8)
 #define GPIOA_ODR *((volatile unsigned int*)(GPIOA_BASE+0x0C))
 #define A1_Val (0x1 << 1)
 #define A2_Val (0x1 << 2)
@@ -59,7 +64,7 @@
 #define C15_Out (0x2 << 28)
 #define C13_Out (0x2 << 20)
 #define C14_Out (0x2 << 24)
-#define C14_In	(0x8 << 24)
+#define C14_In	(0x8 << 88)
 #define C13_Msk	(0xF << 20)
 #define C14_Msk	(0xF << 24)
 #define GPIOC_IDR *((volatile unsigned int*)(GPIOC_BASE+0x08))
@@ -120,3 +125,13 @@
 #define SPI_TXE (0x1 << 1)
 #define SPI_BSY (0x1 << 7)
 #define SPI1_DR *((volatile uint16_t*)(SPI1_BASE+0xC))
+
+#define USART1_SR *((volatile uint16_t*)(USART1_BASE))
+#define RXNE (0x1 << 5)
+#define TXE (0x1 << 7)
+#define USART1_DR *((volatile uint16_t*)(USART1_BASE + 0x4))
+#define USART1_BRR *((volatile uint16_t*)(USART1_BASE + 0x8))
+#define USART1_CR1 *((volatile uint16_t*)(USART1_BASE + 0xC))
+#define RE (0x1 << 2)
+#define TE (0x1 << 3)
+#define UE (0x1 << 13)

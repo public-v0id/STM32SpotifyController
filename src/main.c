@@ -11,35 +11,13 @@ extern unsigned int _ebss;
 
 volatile uint32_t time = 0;
 
-#define WIDTH 128
+#define WIDTH 80
 #define HEIGHT 160
+#define X_OFFSET 25
 
-uint8_t screenbuf[100][100];
+uint16_t cover[WIDTH][WIDTH];
 
-const uint8_t chiikawa[20][63] = {
-{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0},
-{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 0, 0, 0, 4, 4, 3, 3, 0, 0, 0, 0},
-{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 0, 0, 0, 4, 4, 3, 3, 0, 0, 0, 0},
-{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 0, 0, 0, 4, 4, 3, 3, 0, 0, 0, 0},
-{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 0, 0, 0, 4, 4, 3, 3, 0, 0, 0, 0},
-{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 0, 0, 0, 4, 4, 3, 3, 0, 0, 0, 0},
-{0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 0, 0, 0, 4, 4, 3, 3, 0, 0, 0, 0},
-{0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0},
-{0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0},
-{0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0},
-{0, 0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 0, 0, 4, 4, 4, 4, 4, 0, 0, 4, 4, 4, 4, 0},
-{0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 0},
-{0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 4, 4, 4, 0, 4, 0, 0, 4, 4, 4, 0, 0, 4, 0, 4, 4, 4, 0},
-{0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 4, 4, 4, 0, 0, 4, 4, 4, 4, 4, 0},
-{0, 2, 2, 3, 3, 2, 2, 2, 2, 0, 2, 2, 2, 2, 3, 3, 2, 2, 0, 0, 0, 0, 0, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 0, 0, 0, 0, 0, 4, 4, 3, 3, 4, 4, 4, 4, 0, 4, 4, 4, 4, 3, 3, 4, 4, 0},
-{0, 2, 2, 2, 2, 2, 0, 2, 2, 0, 2, 2, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 4, 4, 0, 4, 4, 0, 4, 4, 4, 4, 4, 0},
-{0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0, 0, 2, 0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 4, 0, 0, 4, 4, 4, 4, 4, 0, 0},
-{0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0},
-{0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 4, 4, 4, 4, 4, 4, 0, 0, 0},
-{0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0}
-};
-
-const uint16_t color[5] = {0x0000, 0xF720, 0xFFFF, 0xF50F, 0x34D9};
+uint8_t newimg;
 
 void TIM2_init_1ms() {
 	RCC_APB1ENR |= TIM2_EN;
@@ -66,6 +44,11 @@ void SPI1_send(uint8_t data) {
 	SPI1_DR = data;
 	while (!(SPI1_SR & SPI_TXE));
 	while (SPI1_SR & SPI_BSY);
+}
+
+void delay(uint32_t ms) {
+	uint32_t start_time = time;
+	while (time-start_time < ms);
 }
 
 void dspl_cs_clr() {
@@ -109,9 +92,9 @@ void dspl_data(uint8_t data) {
 void dspl_setaddrwindow(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1) {
 	dspl_cmd(0x2A);
 	dspl_data(0x00);
-	dspl_data(x0);
+	dspl_data(x0+X_OFFSET);
 	dspl_data(0x00);
-	dspl_data(x1);
+	dspl_data(x1+X_OFFSET);
 
 	dspl_cmd(0x2B);
 	dspl_data(0x00);
@@ -140,37 +123,7 @@ void dspl_rect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
 	}
 }
 
-void dspl_chiikawa(uint16_t x, uint16_t y) {
-	if ((x >= WIDTH) || (y >= HEIGHT)) return;
-
-	dspl_setaddrwindow(x, y, x+39, y+125);
-
-	for (y = 126; y > 0; y--) {
-		for (x = 40; x > 0; x--) {
-			uint8_t hi = color[chiikawa[(x+1)/2-1][(y+1)/2-1]] >> 4;
-			uint8_t lo = color[chiikawa[(x+1)/2-1][(y+1)/2-1]];
-			dspl_data(hi);
-			dspl_data(lo);
-		}
-	}
-}
-
-void delay(uint32_t ms) {
-	uint32_t start_time = time;
-	while (time-start_time < ms);
-}
-
-void main(void) {
-	RCC_APB2ENR |= IOPC_EN;
-	GPIOC_CRH |= C13_Out;
-	GPIOC_ODR |= C13_Val;
-	RCC_APB2ENR |= IOPA_EN;
-	GPIOA_CRL = 0;
-	GPIOA_CRL |= A5_AltOut | A7_AltOut | A1_Out | A2_Out | A4_Out;
-	RCC_APB2ENR |= SPI1_EN;
-	dspl_rst_set();
-	SPI1_init();
-	TIM2_init_1ms();
+void dspl_init() {
 	dspl_rst_set();
 	delay(10);
 	dspl_rst_clr();
@@ -183,13 +136,71 @@ void main(void) {
 	dspl_cmd(0x3A);
 	dspl_data(0x05);
 	dspl_cmd(0x36);
-	dspl_data(0x14);
+	dspl_data(0x1C);
 	dspl_cmd(0x29);
-	dspl_rect(0, 0, 120, 160, color[0]);
-	dspl_chiikawa(40, 15);
+	dspl_rect(0, 0, 200, 200, 0x0000);
+}
+
+void dspl_draw() {
+	dspl_rect(0, 0, WIDTH, WIDTH, 0x0000);
+	dspl_setaddrwindow(0, 0, WIDTH-1, WIDTH-1);
+
+	for (uint8_t y = WIDTH; y > 0; y--) {
+		for (uint8_t x = WIDTH; x > 0; x--) {
+			uint8_t hi = cover[y-1][x-1] >> 8;
+			uint8_t lo = cover[y-1][x-1];
+			dspl_data(hi);
+			dspl_data(lo);
+		}
+	}
+	newimg = 0;
+}
+
+void uart_send(uint8_t data) {
+	while (!(USART1_SR & TXE));
+
+	USART1_DR = data;
+}
+
+uint8_t uart_get() {
+	while (!(USART1_SR & RXNE));
+
+	return (uint8_t) USART1_DR;
+}
+
+void uart_get_img() {
+	if (!(USART1_SR & RXNE)) return;
+	for (uint8_t y = 0; y < WIDTH; ++y) {
+		for (uint8_t x = 0; x < WIDTH; ++x) {
+			cover[y][x] = uart_get();
+			cover[y][x] <<= 8;
+			cover[y][x] += uart_get();
+		}
+	}
+	newimg = 1;
+}
+
+void main(void) {
+	RCC_APB2ENR |= IOPC_EN;
+	GPIOC_CRH |= C13_Out;
+	GPIOC_ODR |= C13_Val;
+	RCC_APB2ENR |= IOPA_EN;
+	GPIOA_CRL = 0;
+	GPIOA_CRL |= A5_AltOut | A7_AltOut | A1_Out | A2_Out | A4_Out;
+	GPIOA_CRH |= A9_AltOut | A10_AltIn;
+	RCC_APB2ENR |= SPI1_EN | USART1_EN;
+	dspl_rst_set();
+	SPI1_init();
+	TIM2_init_1ms();
+	dspl_init();
+	USART1_BRR = 0x0045;
+	USART1_CR1 = UE | TE | RE;
 	while (1) {
-		delay(1000);
-		GPIOC_ODR ^= C13_Val;
+		uart_get_img();
+		if (newimg) {
+			uart_send('I');
+			dspl_draw();
+		}
 	}
 }
 
